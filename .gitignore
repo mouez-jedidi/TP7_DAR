@@ -1,0 +1,13 @@
+# Fichiers et dossiers g\u00e9n\u00e9r\u00e9s par l'IDE (Eclipse)
+.classpath
+.project
+.settings/
+.metadata/
+
+# Dossiers Maven et fichiers temporaires
+target/
+*.iml
+.idea/
+
+# Fichiers de persistance ActiveMQ (g\u00e9n\u00e9r\u00e9s par le broker)
+activemq-data/

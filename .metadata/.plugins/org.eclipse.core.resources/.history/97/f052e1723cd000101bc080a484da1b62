@@ -1,0 +1,73 @@
+import org.apache.activemq.ActiveMQConnectionFactory;
+import javax.jms.*; // Importe les classes JMS g\u00e9n\u00e9riques
+
+/**
+ * Application Consommateur JMS. Re\u00e7oit les messages d'un Topic en mode asynchrone.
+ */
+public class JMSConsumer implements MessageListener {
+    
+    private static final String BROKER_URL = "tcp://localhost:61616"; // URL du Broker [cite: 127]
+    private static final String TOPIC_NAME = "salutation"; // Nom du Topic/Destination [cite: 130]
+
+    private Connection connection;
+
+    public JMSConsumer() throws JMSException {
+        // 1. Initialiser la ConnectionFactory avec l'URL du broker [cite: 127]
+        ConnectionFactory connectionFactory = new ActiveMQConnectionFactory(BROKER_URL);
+        
+        // 2. Cr\u00e9er la connexion [cite: 128]
+        connection = connectionFactory.createConnection();
+        
+        // 3. Cr\u00e9er la session [cite: 129]
+        // Note: Utilisation de Session.AUTO_ACKNOWLEDGE pour l'accus\u00e9 de r\u00e9ception par d\u00e9faut (non transactionnelle)
+        Session session = connection.createSession(false, Session.AUTO_ACKNOWLEDGE); 
+        
+        // 4. Cr\u00e9er la Destination (Topic) [cite: 130, 131]
+        Destination destination = session.createTopic(TOPIC_NAME);
+        
+        // 5. Cr\u00e9er l'objet MessageConsumer [cite: 132]
+        MessageConsumer consumer = session.createConsumer(destination);
+        
+        // 6. Mettre en place le JMS Listener pour la r\u00e9ception asynchrone 
+        consumer.setMessageListener(this);
+        
+        // 7. D\u00e9marrer la connexion pour commencer \u00e0 recevoir des messages [cite: 133, 134]
+        connection.start();
+        
+        System.out.println("Consommateur d\u00e9marr\u00e9. En attente de messages sur le topic '" + TOPIC_NAME + "'...");
+    }
+
+    /**
+     * M\u00e9thode appel\u00e9e d\u00e8s la r\u00e9ception d'un nouveau message (impl\u00e9ment\u00e9e depuis MessageListener).
+     */
+    @Override
+    public void onMessage(Message message) {
+        try {
+            if (message instanceof TextMessage) {
+                TextMessage textMessage = (TextMessage) message;
+                System.out.println("Message Re\u00e7u: " + textMessage.getText());
+            } else {
+                System.out.println("Message Re\u00e7u: " + message.getClass().getName());
+            }
+        } catch (JMSException e) {
+            e.printStackTrace();
+        }
+    }
+
+    public void close() throws JMSException {
+        if (connection != null) {
+            connection.close();
+        }
+    }
+
+    public static void main(String[] args) throws JMSException, java.io.IOException {
+        JMSConsumer consumer = new JMSConsumer();
+        
+        // Maintient le consommateur en \u00e9coute jusqu'\u00e0 ce qu'une entr\u00e9e soit re\u00e7ue
+        System.out.println("Appuyez sur Entr\u00e9e pour arr\u00eater le consommateur.");
+        System.in.read(); 
+        
+        consumer.close();
+        System.out.println("Consommateur arr\u00eat\u00e9.");
+    }
+}

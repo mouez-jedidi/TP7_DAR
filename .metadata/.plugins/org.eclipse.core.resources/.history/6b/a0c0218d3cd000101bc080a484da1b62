@@ -1,0 +1,40 @@
+import org.apache.activemq.broker.BrokerService;
+
+/**
+ * Classe de d\u00e9marrage du Broker ActiveMQ en mode int\u00e9gr\u00e9 (Embeded).
+ */
+public class EmbededActiveMQ {
+    
+    public static void main(String[] args) throws Exception {
+        
+        BrokerService broker = new BrokerService();
+        
+        // ********** MODIFICATION 1 : D\u00c9Sactiver la Persistance **********
+        // La persistance KahaDB est souvent la source de crashs dans les TPs simples.
+        broker.setPersistent(false); 
+        
+        // ********** MODIFICATION 2 : D\u00e9sactiver l'utilisation du JMX **********
+        // JMX (gestion) utilise le port 1099 et est source de conflit et d'erreurs ClassNotFound.
+        broker.setUseJmx(false); 
+        
+        // ********** MODIFICATION 3 : Changer l'interface d'écoute **********
+        // 0.0.0.0 signifie écouter sur toutes les interfaces (plus sûr que localhost/127.0.0.1)
+        String connectorUri = "tcp://0.0.0.0:61616"; 
+        
+        // ********** MODIFICATION 4 : Ajouter un connecteur pour l'écoute **********
+        broker.addConnector(connectorUri); 
+        
+        // D\u00e9marrer le broker.
+        broker.start();
+        
+        System.out.println("Broker ActiveMQ d\u00e9marr\u00e9 sur " + connectorUri);
+        System.out.println("Appuyez sur Entr\u00e9e pour arr\u00eater le broker.");
+        
+        // Attente d'une entr\u00e9e utilisateur pour maintenir le broker actif
+        System.in.read(); 
+        
+        // Arr\u00eater le broker proprement
+        broker.stop();
+        System.out.println("Broker ActiveMQ arr\u00eat\u00e9.");
+    }
+}

@@ -1,0 +1,59 @@
+import org.apache.activemq.ActiveMQConnectionFactory;
+import javax.jms.*; // Importe les classes JMS g\u00e9n\u00e9riques
+
+/**
+ * Application Producteur JMS. Envoie un message \u00e0 un Topic.
+ */
+public class JMSProducer {
+    
+    private static final String BROKER_URL = "tcp://localhost:61616"; // URL du Broker [cite: 110, 127]
+    private static final String TOPIC_NAME = "salutation"; // Nom du Topic/Destination [cite: 117, 130]
+
+    public static void main(String[] args) throws JMSException {
+        
+        ConnectionFactory connectionFactory = null;
+        Connection connection = null;
+        Session session = null;
+        
+        try {
+            // 1. Cr\u00e9er un objet ActiveMQConnectionFactory [cite: 108, 109, 110]
+            connectionFactory = new ActiveMQConnectionFactory(BROKER_URL);
+            
+            // 2. Cr\u00e9er une Connection et la d\u00e9marrer [cite: 112, 114]
+            connection = connectionFactory.createConnection();
+            connection.start();
+            
+            // 3. Cr\u00e9er une Session. Transactionnelle (true) et AUTO_ACKNOWLEDGE (ignor\u00e9 si transactionnelle) [cite: 115, 116]
+            // Note: La session est transactionnelle, mais pour une messagerie simple, nous faisons le commit \u00e0 la fin.
+            session = connection.createSession(true, Session.AUTO_ACKNOWLEDGE); 
+            
+            // 4. Cr\u00e9er la Destination (Topic) [cite: 117]
+            Destination destination = session.createTopic(TOPIC_NAME);
+            
+            // 5. Cr\u00e9er un Message Producer [cite: 118, 119]
+            MessageProducer producer = session.createProducer(destination);
+            
+            // 6. Indiquer que le message est non persistant [cite: 120]
+            producer.setDeliveryMode(DeliveryMode.NON_PERSISTENT);
+            
+            // 7. Cr\u00e9er le TextMessage [cite: 121, 122]
+            String expeditorName = "Moez jedidi";
+            TextMessage message = session.createTextMessage("Hello World! From: " + expeditorName);
+            
+            // Envoi du message
+            producer.send(message);
+            
+            // Commit de la transaction pour l'envoi (n\u00e9cessaire si session transactionnelle est true)
+            session.commit(); 
+            
+            System.out.println("Message envoy\u00e9 au topic '" + TOPIC_NAME + "': " + message.getText());
+            
+        } catch (JMSException e) {
+            e.printStackTrace();
+        } finally {
+            // 8. Fermer la session et la connexion [cite: 123, 124]
+            if (session != null) session.close();
+            if (connection != null) connection.close();
+        }
+    }
+}

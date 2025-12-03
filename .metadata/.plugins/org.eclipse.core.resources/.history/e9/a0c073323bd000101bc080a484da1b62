@@ -1,0 +1,30 @@
+import org.apache.activemq.broker.BrokerService;
+
+/**
+ * Classe de d\u00e9marrage du Broker ActiveMQ en mode int\u00e9gr\u00e9 (Embeded).
+ */
+public class EmbededActiveMQ {
+    
+    public static void main(String[] args) throws Exception {
+        
+        // 1. Cr\u00e9er un objet BrokerService pour repr\u00e9senter le broker ActiveMQ[cite: 103].
+        BrokerService broker = new BrokerService();
+        
+        // 2. Ajouter un connecteur TCP pour \u00e9couter sur le port 61616[cite: 104].
+        String connectorUri = "tcp://localhost:61617"; // Port modifi\u00e9
+        broker.addConnector(connectorUri);
+        
+        // 3. D\u00e9marrer le broker[cite: 105].
+        broker.start();
+        
+        System.out.println("Broker ActiveMQ d\u00e9marr\u00e9 sur " + connectorUri);
+        System.out.println("Appuyez sur Entr\u00e9e pour arr\u00eater le broker.");
+        
+        // Attente d'une entr\u00e9e utilisateur pour maintenir le broker actif
+        System.in.read(); 
+        
+        // Arr\u00eater le broker proprement
+        broker.stop();
+        System.out.println("Broker ActiveMQ arr\u00eat\u00e9.");
+    }
+}
